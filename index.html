@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kael — swap across chains, no bridge, no custody</title>
+<meta name="description" content="Kael settles trades directly between sovereign chains using atomic swaps. Your keys never leave your hands, and no bridge ever holds your funds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0B14; --bg-elev:#10121E; --line:rgba(237,238,245,.08);
+    --text:#EDEEF5; --muted:#888EA6; --faint:#565C75;
+    --amber:#E8A23D; --violet:#8B7DF0;
+    --display:'Space Grotesk',sans-serif; --body:'IBM Plex Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
+    --maxw:1140px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.6;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  .mono{font-family:var(--mono)}
+
+  /* nav */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+    background:rgba(10,11,20,.72);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{width:30px;height:30px;display:block}
+  .brand b{font-family:var(--display);font-weight:600;letter-spacing:.22em;font-size:18px}
+  .nav-links{display:flex;align-items:center;gap:28px}
+  .nav-links a{color:var(--muted);font-size:14px;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;
+    padding:9px 16px;border:1px solid var(--line);border-radius:8px;color:var(--text);
+    transition:border-color .2s,background .2s}
+  .btn:hover{border-color:rgba(237,238,245,.28);background:rgba(237,238,245,.03)}
+  .btn-amber{border-color:rgba(232,162,61,.4)}
+  .btn-amber:hover{border-color:var(--amber);background:rgba(232,162,61,.08)}
+  a:focus-visible,.btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:6px}
+
+  /* hero */
+  .hero{position:relative;padding:84px 0 96px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;
+    letter-spacing:.18em;color:var(--muted);border:1px solid var(--line);border-radius:100px;
+    padding:7px 16px;margin-bottom:34px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 0 0 rgba(232,162,61,.5);animation:pulse 2.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,162,61,.45)}70%{box-shadow:0 0 0 9px rgba(232,162,61,0)}100%{box-shadow:0 0 0 0 rgba(232,162,61,0)}}
+  h1{font-family:var(--display);font-weight:600;font-size:clamp(2.6rem,7vw,5rem);line-height:1.02;
+    letter-spacing:-.02em;margin:0 auto 26px;max-width:14ch}
+  h1 .a{color:var(--amber)} h1 .b{color:var(--violet)}
+  .lede{font-size:clamp(1.05rem,2.2vw,1.3rem);color:var(--muted);max-width:54ch;margin:0 auto 38px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+  /* signature visual */
+  .glyph{margin:60px auto 0;max-width:680px;position:relative}
+  .glyph svg{width:100%;height:auto;display:block}
+  .hexcol{font-family:var(--mono);font-size:11px;letter-spacing:.04em;fill:var(--faint)}
+
+  /* sections */
+  section{padding:96px 0;border-top:1px solid var(--line)}
+  .sec-head{max-width:62ch;margin-bottom:52px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--violet);
+    text-transform:uppercase;margin-bottom:16px}
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(1.8rem,4vw,2.7rem);
+    letter-spacing:-.02em;line-height:1.08}
+  .sec-head p{color:var(--muted);font-size:1.08rem;margin-top:18px}
+
+  /* steps */
+  .steps{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  @media(min-width:760px){.steps{grid-template-columns:repeat(4,1fr)}}
+  .step{background:var(--bg);padding:34px 28px;position:relative}
+  .step .n{font-family:var(--mono);font-size:13px;color:var(--faint);margin-bottom:22px}
+  .step h3{font-family:var(--display);font-weight:600;font-size:1.25rem;margin-bottom:10px}
+  .step:nth-child(1) h3{color:var(--amber)} .step:nth-child(2) h3{color:var(--violet)}
+  .step p{color:var(--muted);font-size:.96rem}
+  .steps-note{margin-top:26px;color:var(--muted);font-family:var(--mono);font-size:.9rem;
+    display:flex;gap:12px;align-items:flex-start}
+  .steps-note span{color:var(--amber)}
+
+  /* why cards */
+  .cards{display:grid;gap:20px}
+  @media(min-width:820px){.cards{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;padding:32px}
+  .card .tag{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--faint);
+    text-transform:uppercase;margin-bottom:18px}
+  .card h3{font-family:var(--display);font-weight:600;font-size:1.3rem;margin-bottom:12px;line-height:1.2}
+  .card p{color:var(--muted);font-size:.98rem}
+  .card.lock{border-color:rgba(139,125,240,.28)}
+
+  /* roadmap */
+  .road{display:flex;flex-direction:column;gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .road-item{background:var(--bg);padding:22px 28px;display:flex;align-items:center;gap:20px}
+  .road-state{font-family:var(--mono);font-size:12px;padding:5px 11px;border-radius:6px;white-space:nowrap;flex-shrink:0;width:104px;text-align:center}
+  .done{background:rgba(232,162,61,.12);color:var(--amber)}
+  .now{background:rgba(139,125,240,.14);color:var(--violet)}
+  .next{background:rgba(237,238,245,.05);color:var(--faint)}
+  .road-item p{font-size:1rem}
+  .road-item p b{font-weight:600;font-family:var(--display)}
+  .no-token{margin-top:30px;text-align:center;font-family:var(--mono);font-size:.92rem;color:var(--muted)}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:60px 0 50px}
+  .foot{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex-wrap:wrap}
+  .foot .brand b{font-size:16px}
+  .foot-links{display:flex;gap:26px;font-family:var(--mono);font-size:13px}
+  .foot-links a{color:var(--muted)} .foot-links a:hover{color:var(--text)}
+  .disclaim{margin-top:34px;color:var(--faint);font-size:.82rem;max-width:70ch;font-family:var(--mono);line-height:1.7}
+
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-label="Kael">
+        <defs><linearGradient id="m1" x1="40" y1="44" x2="60" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#E8A23D"/><stop offset="1" stop-color="#8B7DF0"/></linearGradient></defs>
+        <path d="M27 32 L41 50 L27 68" fill="none" stroke="#E8A23D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M73 32 L59 50 L73 68" fill="none" stroke="#8B7DF0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 43 L57 50 L50 57 L43 50 Z" fill="url(#m1)"/>
+      </svg>
+      <b>KAEL</b>
+    </div>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#why">Why Kael</a>
+      <a href="#status">Status</a>
+      <a class="btn btn-amber" href="https://github.com/kaelprotocol/kael" target="_blank" rel="noopener">Read the code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:none">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot"></span>EARLY · OPEN SOURCE · BUILT IN PUBLIC</span>
+      <h1>Swap across chains.<br><span class="a">No bridge.</span> <span class="b">No custody.</span></h1>
+      <p class="lede">Kael settles trades directly between sovereign chains using atomic swaps. Your keys never leave your hands — and no bridge ever holds your funds.</p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://github.com/kaelprotocol/kael" target="_blank" rel="noopener">Read the code →</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+
+      <div class="glyph">
+        <svg viewBox="0 0 680 300" aria-label="Two chains locking into one secret">
+          <defs>
+            <linearGradient id="lockBig" x1="305" y1="130" x2="375" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#E8A23D"/><stop offset="1" stop-color="#8B7DF0"/>
+            </linearGradient>
+          </defs>
+          <!-- faint hex columns: the vernacular of the protocol -->
+          <text class="hexcol" x="20" y="60">0x16383cfb</text>
+          <text class="hexcol" x="20" y="120">117dff48cd</text>
+          <text class="hexcol" x="20" y="180">7914cbd3e5</text>
+          <text class="hexcol" x="20" y="240">d17bec1086</text>
+          <text class="hexcol" x="560" y="60" text-anchor="start">dcc4a1b203</text>
+          <text class="hexcol" x="560" y="120" text-anchor="start">116e1f1196</text>
+          <text class="hexcol" x="560" y="180" text-anchor="start">0dd48d &lt;A↔B&gt;</text>
+          <text class="hexcol" x="560" y="240" text-anchor="start">verified ✓</text>
+          <!-- chains converging on the lock -->
+          <path d="M170 90 L300 150 L170 210" fill="none" stroke="#E8A23D" stroke-width="10"
+                stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          <path d="M510 90 L380 150 L510 210" fill="none" stroke="#8B7DF0" stroke-width="10"
+                stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          <path d="M340 122 L368 150 L340 178 L312 150 Z" fill="url(#lockBig)"/>
+          <text x="340" y="285" text-anchor="middle" class="hexcol" style="font-size:12px;letter-spacing:.18em">H A S H L O C K</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">The mechanism</div>
+        <h2>One secret. Both sides. All or nothing.</h2>
+        <p>An atomic swap is enforced by cryptography, not by a company or a bridge. Either both legs of the trade complete, or neither does — and your funds are always recoverable.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">01 / LOCK</div><h3>Lock</h3><p>You lock your asset on chain A behind a secret only you know, with a deadline to reclaim it.</p></div>
+        <div class="step"><div class="n">02 / MIRROR</div><h3>Mirror</h3><p>The counterparty locks the matching asset on chain B, tied to the very same secret.</p></div>
+        <div class="step"><div class="n">03 / REVEAL</div><h3>Reveal</h3><p>You claim your side by revealing the secret. The moment you do, it becomes public on-chain.</p></div>
+        <div class="step"><div class="n">04 / SETTLE</div><h3>Settle</h3><p>The counterparty uses that revealed secret to claim the other side. The swap is complete.</p></div>
+      </div>
+      <div class="steps-note"><span>↳</span><p>No middleman ever holds the funds. If anyone walks away, the locks expire and both parties are refunded their own assets.</p></div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Why it's different</div>
+        <h2>The safest place to move value between chains is the one that never holds it.</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="tag">vs. bridges</div>
+          <h3>Nothing to hack</h3>
+          <p>A bridge pools everyone's funds in one contract — the single richest target in crypto, and the most robbed. Kael never custodies. There is no honeypot to drain.</p>
+        </div>
+        <div class="card">
+          <div class="tag">vs. exchanges</div>
+          <h3>Keep your keys</h3>
+          <p>Centralized exchanges ask for your keys and your trust. With Kael you keep both. Settlement is enforced by the chains themselves, not by a company that can freeze or fail.</p>
+        </div>
+        <div class="card lock">
+          <div class="tag">verifiable</div>
+          <h3>Don't trust — verify</h3>
+          <p>The whole protocol is open source. Don't take our word that we can't take your funds: read the contract and confirm there is no path for anyone to.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Built in public</div>
+        <h2>Where it is, honestly.</h2>
+        <p>Kael is early. It's being built one verifiable piece at a time, in the open. Here's exactly what's done and what's next.</p>
+      </div>
+      <div class="road">
+        <div class="road-item"><span class="road-state done">DONE</span><p><b>HTLC core</b> — lock, redeem and refund for native and token assets. Written and tested.</p></div>
+        <div class="road-item"><span class="road-state now">IN PROGRESS</span><p><b>The coordinator</b> — an observer that watches both chains and ties the two legs of a swap together. No keys, no custody.</p></div>
+        <div class="road-item"><span class="road-state next">NEXT</span><p><b>Order book</b> — so strangers can find a counterparty, not just people who already know each other.</p></div>
+        <div class="road-item"><span class="road-state next">NEXT</span><p><b>Maker liquidity</b> — an open API so automated liquidity is always there to fill a swap.</p></div>
+        <div class="road-item"><span class="road-state next">NEXT</span><p><b>Bitcoin</b> — native BTC ↔ ETH, trustless. The hard part, and the whole point.</p></div>
+      </div>
+      <p class="no-token">No token. No presale. No promises of returns. Just a protocol, built in the open.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand">
+        <svg viewBox="0 0 100 100" width="26" height="26" aria-label="Kael">
+          <defs><linearGradient id="m2" x1="40" y1="44" x2="60" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#E8A23D"/><stop offset="1" stop-color="#8B7DF0"/></linearGradient></defs>
+          <path d="M27 32 L41 50 L27 68" fill="none" stroke="#E8A23D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M73 32 L59 50 L73 68" fill="none" stroke="#8B7DF0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M50 43 L57 50 L50 57 L43 50 Z" fill="url(#m2)"/>
+        </svg>
+        <b>KAEL</b>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/kaelprotocol/kael" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://x.com/kaelprotocol" target="_blank" rel="noopener">X / Twitter</a>
+        <a href="#how">How it works</a>
+        <a href="#status">Status</a>
+      </div>
+    </div>
+    <p class="disclaim">Kael is experimental, unaudited software under active development. Nothing on this page is financial advice or an offer, solicitation, or recommendation to buy or sell any asset. Do not use with real funds until the code has been independently audited.</p>
+  </div>
+</footer>
+
+<script>
+  // Honest, tiny touch: cycle the central lock gradient angle subtly. Respects reduced motion.
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const dot = document.querySelector('.dot');
+    // (kept intentionally minimal — the page leans on structure, not motion)
+  }
+</script>
+</body>
+</html>
